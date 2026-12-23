@@ -3449,7 +3449,7 @@ public class WindowManagerService extends IWindowManager.Stub
     // Called by window manager policy. Not exposed externally.
     @Override
     public int getLidState() {
-        int sw = mInputManager.getSwitchState(-1, InputDevice.SOURCE_ANY,
+        int sw = mInputManager.getSwitchStateInternal(-1, InputDevice.SOURCE_ANY,
                 InputManagerService.SW_LID);
         if (sw > 0) {
             // Switch state: AKEY_STATE_DOWN or AKEY_STATE_VIRTUAL.
@@ -3472,7 +3472,7 @@ public class WindowManagerService extends IWindowManager.Stub
     // Called by window manager policy. Not exposed externally.
     @Override
     public int getCameraLensCoverState() {
-        int sw = mInputManager.getSwitchState(-1, InputDevice.SOURCE_ANY,
+        int sw = mInputManager.getSwitchStateInternal(-1, InputDevice.SOURCE_ANY,
                 InputManagerService.SW_CAMERA_LENS_COVER);
         if (sw > 0) {
             // Switch state: AKEY_STATE_DOWN or AKEY_STATE_VIRTUAL.

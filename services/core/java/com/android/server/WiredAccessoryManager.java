@@ -118,18 +118,20 @@ final class WiredAccessoryManager implements WiredAccessoryCallbacks {
     private void onSystemReady() {
         if (mUseDevInputEventForAudioJack) {
             int switchValues = 0;
-            if (mInputManager.getSwitchState(-1, InputDevice.SOURCE_ANY, SW_HEADPHONE_INSERT)
-                    == 1) {
+            if (mInputManager.getSwitchStateInternal(-1, InputDevice.SOURCE_ANY,
+                    SW_HEADPHONE_INSERT) == 1) {
                 switchValues |= SW_HEADPHONE_INSERT_BIT;
             }
-            if (mInputManager.getSwitchState(-1, InputDevice.SOURCE_ANY, SW_MICROPHONE_INSERT)
-                    == 1) {
+            if (mInputManager.getSwitchStateInternal(-1, InputDevice.SOURCE_ANY,
+                    SW_MICROPHONE_INSERT) == 1) {
                 switchValues |= SW_MICROPHONE_INSERT_BIT;
             }
-            if (mInputManager.getSwitchState(-1, InputDevice.SOURCE_ANY, SW_LINEOUT_INSERT) == 1) {
+            if (mInputManager.getSwitchStateInternal(-1, InputDevice.SOURCE_ANY,
+                    SW_LINEOUT_INSERT) == 1) {
                 switchValues |= SW_LINEOUT_INSERT_BIT;
             }
-            if (mInputManager.getSwitchState(-1, InputDevice.SOURCE_ANY, SW_VIDEOOUT_INSERT) == 1) {
+            if (mInputManager.getSwitchStateInternal(-1, InputDevice.SOURCE_ANY,
+                    SW_VIDEOOUT_INSERT) == 1) {
                 switchValues |= SW_VIDEOOUT_INSERT_BIT;
             }
             notifyWiredAccessoryChanged(0, switchValues,

@@ -481,8 +481,8 @@ public class InputManagerService extends IInputManager.Stub
             // state will be reported as KEY_STATE_UNKNOWN. The callback will be triggered in
             // systemRunning().
             if (mSystemReady) {
-                boolean lidOpen = getSwitchState(-1 /* deviceId */, InputDevice.SOURCE_ANY, SW_LID)
-                        == KEY_STATE_UP;
+                boolean lidOpen = getSwitchStateInternal(
+                        -1 /* deviceId */, InputDevice.SOURCE_ANY, SW_LID) == KEY_STATE_UP;
                 callback.notifyLidSwitchChanged(0 /* whenNanos */, lidOpen);
             }
         }
@@ -545,7 +545,8 @@ public class InputManagerService extends IInputManager.Stub
 
             // Send the initial lid switch state to any callback registered before the system was
             // ready.
-            int switchState = getSwitchState(-1 /* deviceId */, InputDevice.SOURCE_ANY, SW_LID);
+            int switchState = getSwitchStateInternal(
+                    -1 /* deviceId */, InputDevice.SOURCE_ANY, SW_LID);
             for (int i = 0; i < mLidSwitchCallbacks.size(); i++) {
                 LidSwitchCallback callback = mLidSwitchCallbacks.get(i);
                 callback.notifyLidSwitchChanged(0 /* whenNanos */, switchState == KEY_STATE_UP);
@@ -666,7 +667,7 @@ public class InputManagerService extends IInputManager.Stub
     }
 
     /**
-     * Gets the current state of a switch by switch code.
+     * Gets the current state of a switch by switch code (internal system_server caller).
      * @param deviceId The input device id, or -1 to consult all devices.
      * @param sourceMask The input sources to consult, or {@link InputDevice#SOURCE_ANY} to
      * consider all input sources.  An input device is consulted if at least one of its
@@ -674,8 +675,17 @@ public class InputManagerService extends IInputManager.Stub
      * @param switchCode The switch code to check.
      * @return The switch state.
      */
-    public int getSwitchState(int deviceId, int sourceMask, int switchCode) {
+    public int getSwitchStateInternal(int deviceId, int sourceMask, int switchCode) {
         return nativeGetSwitchState(mPtr, deviceId, sourceMask, switchCode);
+    }
+
+    @Override // Binder call
+    public int getSwitchState(int deviceId, int sourceMask, int switchCode) {
+        if (!checkCallingPermission(android.Manifest.permission.TABLET_MODE,
+                "getSwitchState()")) {
+            throw new SecurityException("Requires TABLET_MODE permission");
+        }
+        return getSwitchStateInternal(deviceId, sourceMask, switchCode);
     }
 
     /**
@@ -1245,12 +1255,12 @@ public class InputManagerService extends IInputManager.Stub
                 "isInTabletMode()")) {
             throw new SecurityException("Requires TABLET_MODE permission");
         }
-        return getSwitchState(-1, InputDevice.SOURCE_ANY, SW_TABLET_MODE);
+        return getSwitchStateInternal(-1, InputDevice.SOURCE_ANY, SW_TABLET_MODE);
     }
 
     @Override // Binder call
     public int isMicMuted() {
-        return getSwitchState(-1, InputDevice.SOURCE_ANY, SW_MUTE_DEVICE);
+        return getSwitchStateInternal(-1, InputDevice.SOURCE_ANY, SW_MUTE_DEVICE);
     }
 
     @Override // Binder call
