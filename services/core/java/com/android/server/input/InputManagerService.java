@@ -2979,8 +2979,9 @@ public class InputManagerService extends IInputManager.Stub
             }
         }
 
-        // Read custom user-prvodided list of excluded input devices
-        File customConfFile = new File("/data/system/custom-excluded-input-devices.xml");
+        // Read custom user-provided list of excluded input devices
+        File customConfFile = new File(Environment.getDataSystemDirectory(),
+                "custom-excluded-input-devices.xml");
         try (InputStream stream = new FileInputStream(customConfFile)) {
             names.addAll(ConfigurationProcessor.processExcludedDeviceNames(stream));
             if (DEBUG) {
